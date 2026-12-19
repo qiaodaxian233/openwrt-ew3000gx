@@ -60,13 +60,20 @@ mtd9  rootfs_data    1.7 MB    0x1F00000
 
 ---
 
+> [!WARNING]
+> **锐捷 RG-EW3000GX 刷机提醒**
+>
+> 本仓库的固件请通过 **UART 串口进入 U-Boot** 刷入。请勿使用旧版 `flash.py`、通过 SSH 执行 `sysupgrade`，或在 LuCI 网页中上传镜像刷机。这些旧方式可能导致设备反复重启。
+>
+> 下载文件名中的 `sysupgrade` 只是镜像命名，不代表可以用同名命令刷入。动手前请确认设备型号、备份原机分区，并确认能进入 U-Boot。
+
 ## 📥 下载
 
 **最新固件：** [**Releases → v1.0**](https://github.com/qiaodaxian233/openwrt-ew3000gx/releases/latest)
 
 | 文件 | 大小 | 用途 |
 |---|---|---|
-| [qiaodaxian-ew3000gx-sysupgrade.bin](https://github.com/qiaodaxian233/openwrt-ew3000gx/releases/latest/download/qiaodaxian-ew3000gx-sysupgrade.bin) | 8.75 MB | **刷这个** |
+| [qiaodaxian-ew3000gx-sysupgrade.bin](https://github.com/qiaodaxian233/openwrt-ew3000gx/releases/latest/download/qiaodaxian-ew3000gx-sysupgrade.bin) | 8.75 MB | 正式固件镜像，仅用于本项目的 U-Boot 刷机流程 |
 | [qiaodaxian-ew3000gx-initramfs.bin](https://github.com/qiaodaxian233/openwrt-ew3000gx/releases/latest/download/qiaodaxian-ew3000gx-initramfs.bin) | 8.38 MB | 内存试跑（不写 flash） |
 | [qiaodaxian-ew3000gx.manifest](https://github.com/qiaodaxian233/openwrt-ew3000gx/releases/latest/download/qiaodaxian-ew3000gx.manifest) | 4.7 KB | 软件包清单 |
 
@@ -174,32 +181,6 @@ cmp.b 0x46000000 0x48000000 0x8C0006                         # 必须 "were the 
 reset
 ```
 
-### 方式二：手动 SSH
-
-```bash
-# 1. 上传固件
-scp qiaodaxian-ew3000gx-sysupgrade.bin root@192.168.2.1:/tmp/
-
-# 2. 校验
-ssh root@192.168.2.1 "sha256sum /tmp/qiaodaxian-ew3000gx-sysupgrade.bin"
-
-# 3. 备份配置（可选）
-ssh root@192.168.2.1 "sysupgrade -b /tmp/backup.tar.gz"
-
-# 4. 刷机（保留配置）
-ssh root@192.168.2.1 "sysupgrade /tmp/qiaodaxian-ew3000gx-sysupgrade.bin"
-
-# 5. 或全新安装
-ssh root@192.168.2.1 "sysupgrade -n /tmp/qiaodaxian-ew3000gx-sysupgrade.bin"
-```
-
-### 方式三：LuCI 网页
-
-1. 浏览器打开 `http://192.168.2.1/`
-2. 系统 → 备份与更新 → 刷写固件
-3. 选择 `qiaodaxian-ew3000gx-sysupgrade.bin`
-4. 点「刷写固件」
-
 ---
 
 ## 首次开机
@@ -221,13 +202,7 @@ SSH       : root@192.168.2.1（无密码）
 
 ## 从原厂 ReyeeOS 刷过来
 
-**前置条件：** 已经刷入 OpenWrt（本固件是 OpenWrt → OpenWrt 升级）
-
-如果你还在原厂 ReyeeOS，需要先：
-
-1. 拆机接 UART（CH340G，3.3V 电平）
-2. 进 u-boot，`tftpboot` 加载 initramfs 试跑
-3. 确认可用后 `sysupgrade` 写入
+从原厂 ReyeeOS 迁移时，请先备份原机分区，再按本页[「快速开始」](#快速开始)的 UART / U-Boot 流程操作。不要在原厂系统或内存试跑环境中执行 `sysupgrade` 写入本固件。
 
 详细步骤见 [`docs/从原厂刷机.md`](docs/从原厂刷机.md)
 
